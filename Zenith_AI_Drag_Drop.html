@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith_AI — Admin & Mehmon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background:#04060d; color:#e2e8f0; font-family:Inter,system-ui,sans-serif; }
+        body.light-mode { background:#f1f5f9; color:#0f172a; }
+        body.light-mode .card { background:#ffffff; border-color:rgba(15,23,42,0.12); color:#0f172a; }
+        .card { background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="toast" class="fixed top-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shadow-xl"></div>
+
+    <!-- ENTRY SCREEN -->
+    <div id="entry-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md card rounded-3xl p-7 space-y-5">
+            <div class="text-center space-y-1">
+                <h1 class="text-2xl font-bold text-amber-400">Zenith_AI</h1>
+                <p class="text-xs text-slate-400">Admin (parol: uzbi_707) yoki Mehmon</p>
+            </div>
+
+            <div id="role-buttons" class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="showAdminForm()" class="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-300 font-semibold text-sm">Admin</button>
+                <button type="button" onclick="showGuestForm()" class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold text-sm">Mehmon</button>
+            </div>
+
+            <form id="admin-form" class="hidden space-y-3">
+                <input id="admin-user" type="text" value="admin" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
+                <input id="admin-pass" type="password" placeholder="Parol (uzbi_707)" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">Kirish</button>
+            </form>
+
+            <form id="guest-form" class="hidden space-y-3">
+                <input id="guest-name" type="text" placeholder="Ism Familiya" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
+                <input id="guest-phone" type="text" placeholder="+998 90 123 45 67" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Ro'yxatdan o'tish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-panel" class="hidden min-h-screen p-4 sm:p-8 max-w-6xl mx-auto space-y-6">
+        <header class="flex items-center justify-between card rounded-2xl p-4">
+            <div class="font-bold text-amber-400">Admin Panel — Diorbekov Oybek</div>
+            <div class="flex gap-2">
+                <button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-semibold">Kun / Tun</button>
+                <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-semibold">Chiqish</button>
+            </div>
+        </header>
+        <div class="card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold">Foydalanuvchilar (<span id="users-count">55</span>+)</h2>
+                <input id="user-search" type="text" placeholder="Qidirish..." class="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white">
+            </div>
+            <div class="max-h-96 overflow-y-auto">
+                <table class="w-full text-left text-xs">
+                    <tbody id="users-body" class="divide-y divide-white/10"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUEST FULL-SCREEN LIVE CHAT -->
+    <div id="guest-panel" class="hidden fixed inset-0 flex flex-col">
+        <header class="px-4 py-3 card flex items-center justify-between">
+            <div class="flex gap-2 text-xs">
+                <button type="button" onclick="switchGuestTab('home')" class="px-3 py-1.5 rounded-xl bg-white/10">Bosh sahifa</button>
+                <button type="button" onclick="switchGuestTab('chat')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-semibold">Live Chat</button>
+                <button type="button" onclick="switchGuestTab('profile')" class="px-3 py-1.5 rounded-xl bg-white/10">Profil</button>
+            </div>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs">Chiqish</button>
+        </header>
+        <div id="g-home" class="hidden p-8 text-center space-y-2">
+            <h2 id="g-welcome" class="text-2xl font-bold">Xush kelibsiz!</h2>
+            <p class="text-sm text-slate-400">Chapdagi tugmalar orqali Live Chat va Profilga o'ting.</p>
+        </div>
+        <div id="g-chat" class="flex-1 flex flex-col min-h-0">
+            <div id="g-messages" class="flex-1 overflow-y-auto p-5 space-y-3 max-w-4xl w-full mx-auto"></div>
+            <div class="max-w-4xl w-full mx-auto px-4">
+                <label id="drop-zone" for="g-files" class="block border-2 border-dashed border-emerald-400/40 rounded-2xl p-4 text-center text-sm text-slate-300 cursor-pointer hover:bg-emerald-500/10 transition">
+                    <i class="fa-solid fa-cloud-arrow-up text-emerald-400 text-xl mb-2"></i>
+                    <div class="font-semibold">Fayllarni shu yerga sudrab tashlang</div>
+                    <div class="text-xs text-slate-400 mt-1">Yoki tanlash uchun bosing</div>
+                    <input id="g-files" type="file" multiple class="hidden">
+                </label>
+                <div id="file-list" class="flex flex-wrap gap-2 mt-2"></div>
+            </div>
+            <form id="g-form" class="p-4 card flex gap-2 max-w-4xl w-full mx-auto">
+                <input id="g-input" type="text" placeholder="Savol yozing..." class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white outline-none">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Yuborish</button>
+            </form>
+        </div>
+        <div id="g-profile" class="hidden p-8 text-center space-y-2">
+            <div id="g-prof-name" class="text-xl font-bold">Mehmon</div>
+            <div id="g-prof-phone" class="text-sm text-emerald-400"></div>
+        </div>
+    </div>
+
+    <script>
+        const toast = (m) => { const el=document.getElementById('toast'); el.textContent=m; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'),2500); };
+        const showAdminForm = () => { document.getElementById('admin-form').classList.remove('hidden'); document.getElementById('guest-form').classList.add('hidden'); };
+        const showGuestForm = () => { document.getElementById('guest-form').classList.remove('hidden'); document.getElementById('admin-form').classList.add('hidden'); };
+        const toggleTheme = () => document.body.classList.toggle('light-mode');
+        const logout = () => location.reload();
+
+        let users = JSON.parse(localStorage.getItem('zenith_users_55') || 'null');
+        if (!Array.isArray(users) || users.length < 55) {
+            users = Array.from({length: 55}, (_, i) => ({ name: `Foydalanuvchi #${i+1}`, plan: i%3===0?'Pro':'Free' }));
+            localStorage.setItem('zenith_users_55', JSON.stringify(users));
+        }
+        function renderUsers(q='') {
+            const list = users.filter(u => u.name.toLowerCase().includes(q.toLowerCase()));
+            document.getElementById('users-count').textContent = users.length;
+            document.getElementById('users-body').innerHTML = list.map((u,i)=>`<tr><td class="py-2">${i+1}</td><td class="py-2">${u.name}</td><td class="py-2 text-amber-300">${u.plan}</td></tr>`).join('');
+        }
+        document.getElementById('user-search').oninput = e => renderUsers(e.target.value);
+
+        document.getElementById('admin-form').onsubmit = (e) => {
+            e.preventDefault();
+            if (document.getElementById('admin-user').value.trim() === 'admin' && document.getElementById('admin-pass').value === 'uzbi_707') {
+                document.getElementById('entry-screen').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                renderUsers();
+                toast('Admin panel ochildi!');
+            } else toast("Parol noto'g'ri! (uzbi_707)");
+        };
+
+        document.getElementById('guest-form').onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const phone = document.getElementById('guest-phone').value.trim();
+            users.unshift({ name: `${name} (Mehmon)`, plan: 'Free' });
+            localStorage.setItem('zenith_users_55', JSON.stringify(users));
+            document.getElementById('g-welcome').textContent = `Xush kelibsiz, ${name}!`;
+            document.getElementById('g-prof-name').textContent = name;
+            document.getElementById('g-prof-phone').textContent = phone;
+            document.getElementById('entry-screen').classList.add('hidden');
+            document.getElementById('guest-panel').classList.remove('hidden');
+            switchGuestTab('chat');
+        };
+
+        function switchGuestTab(tab) {
+            ['home','chat','profile'].forEach(t => document.getElementById('g-'+t).classList.toggle('hidden', t!==tab));
+        }
+
+        // Drag & drop file picker (files stay in this browser; no server upload is configured).
+        let selectedFiles = [];
+        const fileInput = document.getElementById('g-files');
+        const dropZone = document.getElementById('drop-zone');
+        const fileList = document.getElementById('file-list');
+
+        function renderFiles() {
+            fileList.innerHTML = selectedFiles.map((file, index) =>
+                `<span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs">
+                    <i class="fa-regular fa-file text-emerald-300"></i>
+                    <span class="max-w-40 truncate">${file.name.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</span>
+                    <button type="button" aria-label="Faylni olib tashlash" onclick="removeSelectedFile(${index})" class="text-rose-300 font-bold">×</button>
+                </span>`
+            ).join('');
+        }
+        function addFiles(files) {
+            selectedFiles = selectedFiles.concat(Array.from(files));
+            renderFiles();
+        }
+        window.removeSelectedFile = (index) => {
+            selectedFiles.splice(index, 1);
+            renderFiles();
+        };
+        fileInput.addEventListener('change', e => addFiles(e.target.files));
+        ['dragenter', 'dragover'].forEach(type => dropZone.addEventListener(type, e => {
+            e.preventDefault();
+            dropZone.classList.add('bg-emerald-500/20', 'border-emerald-300');
+        }));
+        ['dragleave', 'drop'].forEach(type => dropZone.addEventListener(type, e => {
+            e.preventDefault();
+            dropZone.classList.remove('bg-emerald-500/20', 'border-emerald-300');
+        }));
+        dropZone.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+        document.getElementById('g-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('g-input');
+            const q = inp.value.trim(); if (!q) return; inp.value = '';
+            const box = document.getElementById('g-messages');
+            const safeQ = q.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+            const attachmentNames = selectedFiles.map(f => f.name).join(', ');
+            box.innerHTML += `<div class="text-right"><span class="inline-block bg-emerald-600 rounded-2xl px-4 py-2 text-sm text-white">${safeQ}${attachmentNames ? `<div class="mt-2 text-xs opacity-80">Biriktirilgan fayllar: ${attachmentNames.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</div>` : ''}</span></div>`;
+            selectedFiles = [];
+            renderFiles();
+            fileInput.value = '';
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`, {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({contents:[{role:'user',parts:[{text:q}]}]})
+            });
+            const data = await res.json();
+            const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Javob olinmadi.';
+            box.innerHTML += `<div class="text-left"><span class="inline-block card rounded-2xl px-4 py-2 text-sm">${ans.replace(/</g,'&lt;').replace(/\n/g,'<br>')}</span></div>`;
+            box.scrollTop = box.scrollHeight;
+        };
+    </script>
+</body>
+</html>
